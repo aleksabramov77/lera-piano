@@ -246,7 +246,7 @@ const shots = process.env.SHOTS || '.';
     midi: out.midiLesson === 'test-song' && out.midiTempo === '100' && out.midiAfterReload === 'test-song' && out.help === 5,
     lessons: out.twoHands === 6 && /R3/.test(out.odeLabels) && /L5/.test(out.twoHandLabels),
     library: out.libraryPieces >= 8 && /Гимнопедия/.test(out.libraryLesson) && /L\d/.test(out.libraryLabels) && out.credits === out.libraryPieces,
-    version: /1\.7\.0/.test(out.version),
+    version: /1\.7\.1/.test(out.version),
     offline: external.length === 0,
     errors: !errors.length,
   };
