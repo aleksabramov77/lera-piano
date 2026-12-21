@@ -1,13 +1,71 @@
 // Работа без интернета: при открытии кладём файлы приложения в кэш.
 // Страница берётся из сети, если она доступна (чтобы приходили обновления), иначе из кэша.
+// Этот файл собирается командой `pnpm build` из pwa/sw.template.js — правьте шаблон, а не site/sw.js.
 const VERSION = '__VERSION__';
 const CACHE = `piano-${VERSION}`;
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './changelog.js',
-  ...'A0 C1 Ds1 Fs1 A1 C2 Ds2 Fs2 A2 C3 Ds3 Fs3 A3 C4 Ds4 Fs4 A4 C5 Ds5 Fs5 A5 C6 Ds6 Fs6 A6 C7 Ds7 Fs7 A7 C8'.split(' ').map((n) => `./samples/${n}.mp3`),
+const FILES = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./icon.svg",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./changelog.js",
+  "./assets/index-BkU3vLnT.js",
+  "./assets/index-Ub-OKcQO.css",
+  "./midi/bach-prelude-c-major-bwv-846.mid",
+  "./midi/beethoven-fur-elise.mid",
+  "./midi/beethoven-moonlight-sonata-1.mid",
+  "./midi/chopin-nocturne-op-9-no-2.mid",
+  "./midi/debussy-clair-de-lune.mid",
+  "./midi/grieg-hall-of-the-mountain-king.mid",
+  "./midi/index.json",
+  "./midi/joplin-the-entertainer.mid",
+  "./midi/mozart-rondo-alla-turca.mid",
+  "./midi/satie-gnossienne-1.mid",
+  "./midi/satie-gymnopedie-1.mid",
+  "./midi/schumann-traumerei.mid",
+  "./midi/tchaikovsky-march-of-the-wooden-soldiers.mid",
+  "./samples/A0.mp3",
+  "./samples/A1.mp3",
+  "./samples/A2.mp3",
+  "./samples/A3.mp3",
+  "./samples/A4.mp3",
+  "./samples/A5.mp3",
+  "./samples/A6.mp3",
+  "./samples/A7.mp3",
+  "./samples/C1.mp3",
+  "./samples/C2.mp3",
+  "./samples/C3.mp3",
+  "./samples/C4.mp3",
+  "./samples/C5.mp3",
+  "./samples/C6.mp3",
+  "./samples/C7.mp3",
+  "./samples/C8.mp3",
+  "./samples/Ds1.mp3",
+  "./samples/Ds2.mp3",
+  "./samples/Ds3.mp3",
+  "./samples/Ds4.mp3",
+  "./samples/Ds5.mp3",
+  "./samples/Ds6.mp3",
+  "./samples/Ds7.mp3",
+  "./samples/Fs1.mp3",
+  "./samples/Fs2.mp3",
+  "./samples/Fs3.mp3",
+  "./samples/Fs4.mp3",
+  "./samples/Fs5.mp3",
+  "./samples/Fs6.mp3",
+  "./samples/Fs7.mp3"
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      // Файлы кладём по одному: если один не скачался, остальные всё равно попадут в кэш.
+      .then((c) => Promise.all(FILES.map((f) => c.add(f).catch(() => undefined))))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', (event) => {
