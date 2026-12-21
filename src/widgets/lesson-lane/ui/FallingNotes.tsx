@@ -28,6 +28,11 @@ export function FallingNotes({ view, height }: { view: KeyboardView; height: num
   namesRef.current = names;
   useEffect(() => {
     const state = { t: LEAD_IN, group: 0, last: 0, sounding: new Set<number>(), signature: '\0' };
+    // клавиши, нажатые после прохода прошлой группы: ноты аккорда можно нажимать по очереди (мышью или одним пальцем)
+    const hits = new Set<number>();
+    const unsubscribe = usePressedKeys.subscribe((next, prev) => {
+      for (const midi of next.pressed) if (!prev.pressed.has(midi)) hits.add(midi);
+    });
     // ноты, которые начинаются одновременно, — одна группа для режима «ждать нажатия»
     const groups: { start: number; midis: number[] }[] = [];
     for (const note of [...lesson.notes].sort((a, b) => a.start - b.start)) {
@@ -43,6 +48,15 @@ export function FallingNotes({ view, height }: { view: KeyboardView; height: num
         chordMarks.push({ start: note.start, chord: note.chord });
       }
     }
+
+    // клавиша видна на экране: середина клавиши внутри окна октав
+    const onScreen = (midi: number) => {
+      const key = KEY_BY_MIDI.get(midi);
+      const v = viewRef.current;
+      if (!key) return false;
+      const mid = key.x + key.w / 2;
+      return mid >= v.scroll && mid <= v.scroll + v.shown;
+    };
 
     const silence = () => {
       for (const midi of state.sounding) piano.noteOff(midi);
@@ -158,17 +172,19 @@ export function FallingNotes({ view, height }: { view: KeyboardView; height: num
         while (state.group < groups.length) {
           const group = groups[state.group];
           if (!group || group.start > t + 1e-6) break;
-          if (wait && !group.midis.every((m) => pressed.has(m))) {
+          if (wait && !group.midis.every((m) => !onScreen(m) || hits.has(m) || pressed.has(m))) {
             t = Math.max(state.t, Math.min(t, group.start));
             break;
           }
           state.group++;
+          if (wait) hits.clear();
         }
         state.t = t;
         if (state.t > lesson.beats + 1) {
           if (s.loop) {
             state.t = LEAD_IN;
             state.group = 0;
+            hits.clear();
           } else useLearning.setState({ playing: false });
         }
       }
@@ -184,15 +200,18 @@ export function FallingNotes({ view, height }: { view: KeyboardView; height: num
           if (note.finger && !(note.midi in fingerOf)) fingerOf[note.midi] = `${note.hand}${note.finger}`;
         }
       }
-      if (s.playing && s.playMode === 'demo') {
-        for (const midi of nowNotes) {
+      // «Показ» играет всё сам; в «Ждать нажатия» сам играет только ноты за краем видимой клавиатуры
+      const auto =
+        s.playing && s.playMode === 'demo' ? nowNotes : s.playing && wait ? new Set([...nowNotes].filter((m) => !onScreen(m))) : null;
+      if (auto) {
+        for (const midi of auto) {
           if (!state.sounding.has(midi)) {
             piano.noteOn(midi, 0.6);
             state.sounding.add(midi);
           }
         }
         for (const midi of [...state.sounding]) {
-          if (!nowNotes.has(midi)) {
+          if (!auto.has(midi)) {
             piano.noteOff(midi);
             state.sounding.delete(midi);
           }
@@ -217,6 +236,7 @@ export function FallingNotes({ view, height }: { view: KeyboardView; height: num
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
+      unsubscribe();
       silence();
       useLearning.setState({ lit: {} });
     };

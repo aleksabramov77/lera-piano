@@ -11,7 +11,7 @@ const FILES = [
   "./icon-192.png",
   "./icon-512.png",
   "./changelog.js",
-  "./assets/index-BkU3vLnT.js",
+  "./assets/index-BE3UPECa.js",
   "./assets/index-Ub-OKcQO.css",
   "./midi/bach-prelude-c-major-bwv-846.mid",
   "./midi/beethoven-fur-elise.mid",
