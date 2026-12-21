@@ -12,7 +12,7 @@ const FILES = [
   "./icon-512.png",
   "./changelog.js",
   "./assets/index-CDO9HXsO.css",
-  "./assets/index-CWnPVL_6.js",
+  "./assets/index-McWiMxuY.js",
   "./midi/bach-prelude-c-major-bwv-846.mid",
   "./midi/beethoven-fur-elise.mid",
   "./midi/beethoven-moonlight-sonata-1.mid",
