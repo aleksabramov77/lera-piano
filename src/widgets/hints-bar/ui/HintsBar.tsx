@@ -116,7 +116,6 @@ export function HintsBar() {
             {Array.from({ length: 12 }, (_, pc) => (
               <button
                 type="button"
-                // biome-ignore lint/suspicious/noArrayIndexKey: двенадцать нот по порядку
                 key={pc}
                 data-root={pc}
                 className={`chip ${h.scaleRoot === pc ? 'sel' : ''}`}

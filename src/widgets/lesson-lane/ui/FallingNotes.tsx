@@ -26,8 +26,6 @@ export function FallingNotes({ view, height }: { view: KeyboardView; height: num
   heightRef.current = height;
   const namesRef = useRef(names);
   namesRef.current = names;
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: resetKey перезапускает мелодию с начала
   useEffect(() => {
     const state = { t: LEAD_IN, group: 0, last: 0, sounding: new Set<number>(), signature: '\0' };
     // ноты, которые начинаются одновременно, — одна группа для режима «ждать нажатия»

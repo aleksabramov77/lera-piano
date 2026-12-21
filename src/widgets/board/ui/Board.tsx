@@ -202,7 +202,6 @@ export function Board({ rect, area, offsetTop, z, full, onRect, onFront, onHide,
           {BOARD_SIZES.map((_, index) => (
             <button
               type="button"
-              // biome-ignore lint/suspicious/noArrayIndexKey: список толщин не меняется
               key={index}
               className={`dot size ${board.size === index ? 'sel' : ''}`}
               aria-label={`Толщина ${index + 1}`}

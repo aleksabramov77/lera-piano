@@ -184,7 +184,7 @@ input[type="range"] {
   border: 0;
   background: transparent;
   border-radius: calc(var(--radius) - 0.1rem);
-  min-height: calc(var(--touch) - 0.3rem);
+  min-height: var(--touch);
   padding: 0 0.8rem;
 }
 .seg > button.sel {
@@ -300,15 +300,14 @@ input[type="range"] {
 .dots {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.2rem;
   flex: none;
 }
 .dot {
-  width: 2.5rem;
-  min-width: 2.5rem;
-  height: 2.5rem;
-  min-height: 2.5rem;
-  margin: 0.25rem 0;
+  width: var(--touch);
+  min-width: var(--touch);
+  height: var(--touch);
+  min-height: var(--touch);
   padding: 0;
   border: 3px solid #fff;
   border-radius: 50%;
@@ -893,7 +892,7 @@ details > :is(p, div, label, button, ul, .hint) {
 .menu.chord-picker {
   width: auto;
 }
-@media (max-width: 900px) {
+html.narrow-4 {
   .chord-picker-cols {
     grid-template-columns: minmax(0, 22rem);
   }
@@ -975,8 +974,8 @@ details > :is(p, div, label, button, ul, .hint) {
   touch-action: none;
 }
 .sticky-head button {
-  min-width: 2.2rem;
-  min-height: 2.2rem;
+  min-width: 2.8rem;
+  min-height: 2.8rem;
   padding: 0;
   border: 0;
   background: transparent;
@@ -1432,8 +1431,9 @@ details > :is(p, div, label, button, ul, .hint) {
   pointer-events: none;
 }
 
-/* ---------- Узкие экраны: подписи прячутся по очереди, остаются значки ---------- */
-@media (max-width: 1750px), (orientation: portrait) {
+/* ---------- Узкие экраны: подписи прячутся по очереди, остаются значки ----------
+   Ширина считается в rem (1rem растёт с экраном), классы narrow-N ставит src/app/screen-tier.ts. */
+html.narrow-1 {
   .pedal-label .lbl,
   .pedal .hold .lbl {
     display: none;
@@ -1442,7 +1442,7 @@ details > :is(p, div, label, button, ul, .hint) {
     padding-left: 0.5rem;
   }
 }
-@media (max-width: 1600px), (orientation: portrait) {
+html.narrow-2 {
   .topbar-tools .menu-btn .lbl,
   .topbar-tools .toggle .lbl,
   .modebar .toggle .lbl,
@@ -1453,7 +1453,7 @@ details > :is(p, div, label, button, ul, .hint) {
     display: none;
   }
 }
-@media (max-width: 1380px), (orientation: portrait) {
+html.narrow-3 {
   .mode-switch > button:not(.sel) .lbl {
     display: none;
   }
@@ -1464,7 +1464,7 @@ details > :is(p, div, label, button, ul, .hint) {
     width: 13rem;
   }
 }
-@media (max-width: 720px) {
+html.narrow-5 {
   .dialog .seg-compact > button:not(.sel) .lbl {
     display: none;
   }

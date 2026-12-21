@@ -59,7 +59,6 @@ export function PianoPage() {
   useLayoutEffect(() => setMetrics({ area, rem }), [area, rem, setMetrics]);
 
   // Панель режима лежит поверх рабочей области, поэтому клавиатура не сдвигается при смене режима.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: панель появляется и исчезает при смене режима
   useLayoutEffect(() => {
     const bar = barRef.current;
     if (!bar) {

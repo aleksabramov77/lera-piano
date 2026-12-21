@@ -2,6 +2,9 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { PianoPage } from '@/pages/piano';
 import './styles/global.css';
+import { watchScreenTier } from './screen-tier';
+
+watchScreenTier();
 
 const root = document.getElementById('root');
 if (root) {
