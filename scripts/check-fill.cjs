@@ -7,6 +7,7 @@ const { chromium } = require(process.env.PW_CORE || 'playwright-core');
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(process.argv[2]);
   await page.waitForSelector('.kb-frame');
+  await page.click('[data-testid=kb-menu]');
   await page.click('.lock');
   const gaps = [];
   const gap = () => page.evaluate(() => { const f = document.querySelector('.kb-frame').getBoundingClientRect(), k = document.querySelector('.kb-keys').getBoundingClientRect(); return Math.round(Math.abs(f.width - k.width)); });
@@ -21,7 +22,7 @@ const { chromium } = require(process.env.PW_CORE || 'playwright-core');
   for (let i = 0; i < 6; i++) { await page.click('button[aria-label="Клавиши больше"]'); centers.push(await centerKey()); }
   for (let i = 0; i < 6; i++) { await page.click('button[aria-label="Клавиши меньше"]'); centers.push(await centerKey()); }
   const centerDrift = Math.max(...centers) - Math.min(...centers);
-  await page.click('text=↔ Вписать');
+  await page.click('[data-testid=fit-all]');
   const fw = await page.evaluate(() => Math.round(document.querySelector('.kb-frame').getBoundingClientRect().width));
   console.log(JSON.stringify({ centers: centers.join(' '), centerDrift, maxGap: Math.max(...gaps), whiteVisibleAtMaxZoom: shown, frameWidthAfterFit: fw, errors }));
   await browser.close();

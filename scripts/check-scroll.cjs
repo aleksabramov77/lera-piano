@@ -7,8 +7,10 @@ const { chromium } = require(process.env.PW_CORE || 'playwright-core');
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(process.argv[2]);
   await page.waitForSelector('.kb-frame');
+  await page.click('[data-testid=kb-menu]');
   await page.click('.lock');
   for (let i = 0; i < 10; i++) await page.click('button[aria-label="Клавиши больше"]');
+  await page.keyboard.press('Escape'); // закрыть меню «Клавиатура»
   const scroll = () => page.evaluate(() => Math.round(parseFloat(document.querySelector('.mm-window').style.left) / (100 / 52)));
   const out = { start: await scroll() };
   await page.click('button[aria-label="Клавиша правее"]');
