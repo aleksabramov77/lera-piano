@@ -12,10 +12,13 @@ const url = process.argv[2];
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    const samples = new Set();
+    page.on('response', (r) => r.url().includes('/samples/') && r.ok() && samples.add(r.url()));
     await page.goto(url, { waitUntil: 'load' });
     await page.waitForSelector('.kb-frame');
     const box = await page.locator('.kb-keys').boundingBox();
     await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.9);
+    await page.waitForTimeout(2500);
     await page.screenshot({ path: `${shots}/${name}.png` });
     let offline = 'skip';
     if (name === 'landscape') {
@@ -26,10 +29,10 @@ const url = process.argv[2];
       offline = (await page.locator('.kb-frame').count()) > 0 ? 'ok' : 'FAIL';
       await ctx.setOffline(false);
     }
-    results.push({ name, errors, offline });
+    results.push({ name, errors, offline, samples: samples.size });
     await ctx.close();
   }
   await browser.close();
   console.log(JSON.stringify(results, null, 1));
-  if (results.some((r) => r.errors.length || r.offline === 'FAIL')) process.exit(1);
+  if (results.some((r) => r.errors.length || r.offline === 'FAIL' || r.samples < 30)) process.exit(1);
 })();
