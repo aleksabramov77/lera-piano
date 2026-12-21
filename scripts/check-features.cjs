@@ -95,6 +95,6 @@ const shots = process.env.SHOTS || '.';
   out.errors = errors;
   console.log(JSON.stringify(out, null, 1));
   await browser.close();
-  const ok = out.pedalHeld === 'Макс' && out.pedalStillHeld === 'Макс' && out.pedalReleased === 'Выкл' && out.kbSame && out.kbStable && out.labels === 22 && out.pressedSlash === 1 && out.pressedBracket === 1 && out.pressedZ === 1 && /До5/.test(out.toast) && out['🎹 Играю сам'] === 1 && out.midiLesson === 'test-song' && out.midiAfterReload === 'test-song' && out.help === 5 && /1\.6\.1/.test(out.version) && out.twoHands === 6 && /R3/.test(out.odeLabels) && /L5/.test(out.twoHandLabels) && !errors.length;
+  const ok = out.pedalHeld === 'Макс' && out.pedalStillHeld === 'Макс' && out.pedalReleased === 'Выкл' && out.kbSame && out.kbStable && out.labels === 22 && out.pressedSlash === 1 && out.pressedBracket === 1 && out.pressedZ === 1 && /До5/.test(out.toast) && out['🎹 Играю сам'] === 1 && out.midiLesson === 'test-song' && out.midiAfterReload === 'test-song' && out.help === 5 && /1\.6\.2/.test(out.version) && out.twoHands === 6 && /R3/.test(out.odeLabels) && /L5/.test(out.twoHandLabels) && !errors.length;
   process.exit(ok ? 0 : 1);
 })();

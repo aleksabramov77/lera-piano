@@ -13,9 +13,17 @@ const { chromium } = require(process.env.PW_CORE || 'playwright-core');
   for (let i = 0; i < 6; i++) { await page.click('button[aria-label="Клавиши меньше"]'); gaps.push(await gap()); }
   for (let i = 0; i < 40; i++) { await page.click('button[aria-label="Клавиши больше"]'); gaps.push(await gap()); }
   const shown = await page.locator('.key.white').evaluateAll((els) => els.filter((e) => { const r = e.getBoundingClientRect(); return r.right > 0 && r.left < innerWidth; }).length);
+  const centerKey = () => page.evaluate(() => { const f = document.querySelector('.kb-keys').getBoundingClientRect(), cx = f.left + f.width / 2; return [...document.querySelectorAll('.key.white')].findIndex((k) => { const r = k.getBoundingClientRect(); return r.left <= cx && cx < r.right; }); });
+  // сдвинуть окно от края, чтобы центр мог оставаться на месте
+  for (let i = 0; i < 6; i++) await page.click('button[aria-label="Клавиши меньше"]');
+  for (let i = 0; i < 8; i++) await page.click('button[aria-label="Клавиши больше"]');
+  const centers = [await centerKey()];
+  for (let i = 0; i < 6; i++) { await page.click('button[aria-label="Клавиши больше"]'); centers.push(await centerKey()); }
+  for (let i = 0; i < 6; i++) { await page.click('button[aria-label="Клавиши меньше"]'); centers.push(await centerKey()); }
+  const centerDrift = Math.max(...centers) - Math.min(...centers);
   await page.click('text=↔ Вписать');
   const fw = await page.evaluate(() => Math.round(document.querySelector('.kb-frame').getBoundingClientRect().width));
-  console.log(JSON.stringify({ maxGap: Math.max(...gaps), whiteVisibleAtMaxZoom: shown, frameWidthAfterFit: fw, errors }));
+  console.log(JSON.stringify({ centers: centers.join(' '), centerDrift, maxGap: Math.max(...gaps), whiteVisibleAtMaxZoom: shown, frameWidthAfterFit: fw, errors }));
   await browser.close();
-  process.exit(Math.max(...gaps) <= 2 && fw >= 1580 && shown <= 3 && !errors.length ? 0 : 1);
+  process.exit(centerDrift <= 1 && Math.max(...gaps) <= 2 && fw >= 1580 && shown <= 3 && !errors.length ? 0 : 1);
 })();
