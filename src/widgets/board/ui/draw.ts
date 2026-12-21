@@ -31,30 +31,39 @@ export function drawStroke(ctx: CanvasRenderingContext2D, stroke: Stroke, scale:
   ctx.restore();
 }
 
-const STAFF_LINES = `url("data:image/svg+xml;utf8,${encodeURIComponent(
-  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 160' preserveAspectRatio='none'>${[40, 56, 72, 88, 104]
-    .map((y) => `<line x1='0' x2='100' y1='${y}' y2='${y}' stroke='#555' stroke-width='1.2' vector-effect='non-scaling-stroke'/>`)
-    .join('')}</svg>`,
-)}")`;
+const staffLines = (stroke: string) =>
+  `url("data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 160' preserveAspectRatio='none'>${[40, 56, 72, 88, 104]
+      .map((y) => `<line x1='0' x2='100' y1='${y}' y2='${y}' stroke='${stroke}' stroke-width='1.2' vector-effect='non-scaling-stroke'/>`)
+      .join('')}</svg>`,
+  )}")`;
+const STAFF_LINES = staffLines('#555');
+const STAFF_LINES_DARK = staffLines('#8fa3b8');
 
 export const DARK_BOARD = '#1b2430';
 
-/** Фон страницы доски. */
-export function backgroundStyle(bg: BoardBackground, width: number): CSSProperties {
+/** Фон страницы доски. В тёмной теме бумага тёмная, линии клетки и нотного стана светлые. */
+export function backgroundStyle(bg: BoardBackground, width: number, darkTheme = false): CSSProperties {
+  const paper = darkTheme ? DARK_BOARD : '#fff';
   switch (bg) {
     case 'grid': {
       const cell = Math.max(18, width * 0.03);
+      const line = darkTheme ? 'rgba(160,180,205,0.22)' : '#cfd8e3';
       return {
-        backgroundColor: '#fff',
-        backgroundImage: 'linear-gradient(#cfd8e3 1px, transparent 1px), linear-gradient(90deg, #cfd8e3 1px, transparent 1px)',
+        backgroundColor: paper,
+        backgroundImage: `linear-gradient(${line} 1px, transparent 1px), linear-gradient(90deg, ${line} 1px, transparent 1px)`,
         backgroundSize: `${cell}px ${cell}px`,
       };
     }
     case 'staff':
-      return { backgroundColor: '#fff', backgroundImage: STAFF_LINES, backgroundSize: `100% ${Math.max(90, width * 0.16)}px` };
+      return {
+        backgroundColor: paper,
+        backgroundImage: darkTheme ? STAFF_LINES_DARK : STAFF_LINES,
+        backgroundSize: `100% ${Math.max(90, width * 0.16)}px`,
+      };
     case 'dark':
       return { backgroundColor: DARK_BOARD };
     default:
-      return { backgroundColor: '#fff' };
+      return { backgroundColor: paper };
   }
 }

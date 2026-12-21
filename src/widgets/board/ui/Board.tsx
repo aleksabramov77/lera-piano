@@ -27,6 +27,7 @@ import {
   type Stroke,
   useBoard,
 } from '@/entities/board';
+import { useSettings } from '@/entities/settings';
 import { type FracRect, type Size, useDragRect, useElementSize } from '@/shared/lib';
 import { ConfirmButton, MenuButton, Segmented } from '@/shared/ui';
 import { backgroundStyle, DARK_BOARD, drawStroke } from './draw';
@@ -54,7 +55,9 @@ export function Board({ rect, area, offsetTop, z, full, onRect, onFront, onHide,
   const page = board.pages[board.page];
   const strokes = page?.strokes;
   const bg = page?.bg ?? 'white';
-  const dark = bg === 'dark';
+  const darkTheme = useSettings((st) => st.theme) === 'dark';
+  // в тёмной теме любая страница тёмная, чёрное перо рисует белым
+  const dark = bg === 'dark' || darkTheme;
   const [areaRef, size] = useElementSize<HTMLDivElement>();
   const inkRef = useRef<HTMLCanvasElement | null>(null);
   const liveRef = useRef<HTMLCanvasElement | null>(null);
@@ -240,9 +243,9 @@ export function Board({ rect, area, offsetTop, z, full, onRect, onFront, onHide,
           <div className="menu">
             <div className="menu-title">Фон страницы</div>
             <div className="choice-grid">
-              {BOARD_BACKGROUNDS.map((name) => (
+              {BOARD_BACKGROUNDS.filter((name) => !(darkTheme && name === 'dark')).map((name) => (
                 <button type="button" key={name} data-bg={name} className={bg === name ? 'sel' : ''} onClick={() => board.setBg(name)}>
-                  <b>{BACKGROUND_TITLES[name]}</b>
+                  <b>{darkTheme && name === 'white' ? 'Чистая' : BACKGROUND_TITLES[name]}</b>
                 </button>
               ))}
             </div>
@@ -258,7 +261,7 @@ export function Board({ rect, area, offsetTop, z, full, onRect, onFront, onHide,
           </div>
         </MenuButton>
       </div>
-      <div className="board-area" ref={areaRef} style={backgroundStyle(bg, size.w)}>
+      <div className="board-area" ref={areaRef} style={backgroundStyle(bg, size.w, darkTheme)}>
         <canvas ref={inkRef} className="ink" style={{ width: size.w, height: size.h }} />
         <canvas
           ref={liveRef}
