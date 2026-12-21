@@ -39,6 +39,7 @@ export function PianoPage() {
   const layout = layouts[orientation];
 
   const volume = useSettings((s) => s.volume);
+  const hall = useSettings((s) => s.hall);
   const midiEnabled = useSettings((s) => s.midi);
   const hints = useHints((s) => s.hints);
   const learning = useLearning();
@@ -50,7 +51,9 @@ export function PianoPage() {
   usePcKeyboard();
   useMidiInput(midiEnabled);
   useEffect(() => piano.setVolume(volume), [volume]);
+  useEffect(() => piano.setHall(hall), [hall]);
   useEffect(() => {
+    piano.preload();
     void loadLibraryIndex();
     void restoreLesson();
   }, []);

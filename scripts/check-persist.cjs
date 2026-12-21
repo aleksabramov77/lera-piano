@@ -96,6 +96,10 @@ const shots = process.env.SHOTS || '.';
       velocity: await page.locator('[data-testid=velocity]').inputValue(),
       transpose: await text('[data-testid=transpose]'),
       midi: await page.locator('[data-testid=settings] .switch input').nth(1).isChecked(),
+      hall: await attr('[data-testid=settings] .hall-seg button.sel', 'data-value'),
+      theme: await attr('[data-testid=settings] .theme-seg button.sel', 'data-value'),
+      // тема не только выбрана в настройках, но и применена к странице
+      themeApplied: await page.evaluate(() => `${document.documentElement.dataset.theme} ${getComputedStyle(document.body).backgroundColor}`),
     };
     await page.click('[data-testid=settings] summary:has-text("Размер для руки")');
     s.settings.diag = await page.locator('[data-testid=screen-diag]').inputValue();
@@ -186,11 +190,13 @@ const shots = process.env.SHOTS || '.';
   await page.click('button[aria-label="Медленнее"]');
   await page.click('.play-mode [data-value="self"]');
   await page.click('[data-testid=loop-toggle]');
-  // настройки: громкость нажатия, MIDI-клавиатура выкл, транспонирование, диагональ
+  // настройки: громкость нажатия, MIDI-клавиатура выкл, зал большой, светлая тема, транспонирование, диагональ
   await page.click('[data-testid=settings-open]');
   await page.locator('[data-testid=velocity]').focus();
   for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
   await page.click('[data-testid=settings] .switch:has-text("MIDI-клавиатуру")');
+  await page.click('[data-testid=settings] .hall-seg [data-value="large"]');
+  await page.click('[data-testid=settings] .theme-seg [data-value="light"]');
   await page.click('button[aria-label="Транспонировать ниже"]');
   await page.click('[data-testid=settings] summary:has-text("Размер для руки")');
   await page.fill('[data-testid=screen-diag]', '75');

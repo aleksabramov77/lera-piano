@@ -2,6 +2,20 @@
 // Новую версию добавляйте в начало списка.
 const CHANGELOG = [
   {
+    version: '1.8.0',
+    date: '21.12.2026',
+    items: [
+      'Новый вид — тёмная «студия», как пульт синтезатора. Главные кнопки стали крупными плитками: значок сверху, подпись снизу. Включённая плитка светится бирюзовым. Все кнопки остались на своих местах и работают как раньше.',
+      'Вверху появился экранчик: на нём видно режим, выбранный аккорд или мелодию и громкость. Рядом — вертикальный ползунок громкости, его можно двигать пальцем.',
+      'Клавиши пианино стали объёмными: у белых скруглённый низ и кромка, чёрные — глянцевые, с тенью. Вдоль верха клавиш — красная полоска фетра, как у настоящего рояля. Нажатая клавиша светится синим и «утапливается». Оранжевая подсветка мелодий, цветные подсказки, наклейки и номера пальцев видны, как и прежде.',
+      'Буквы клавиатуры компьютера на клавишах теперь похожи на маленькие клавиши-колпачки. Пока нота нажата, её колпачок синий. Оранжевая скобка над зоной и выбор «Q W E» / «Й Ц У» остались.',
+      'Звук стал богаче — как рояль в зале. Новая настройка «Зал» (кнопка «Звук» и «Настройки → Звук»): выкл, малый или большой. Сначала включён малый зал; «Выкл» возвращает сухой звук, как раньше.',
+      'Бас слышен чуть левее, верхние ноты — чуть правее, как их слышит пианист. Сильное нажатие звучит ярче. После отпускания клавиши звук затихает мягче, а с педалью ноты звучат долго и гаснут сами. Громкие аккорды с педалью больше не хрипят.',
+      'Кнопка «Держать» теперь называется «Педаль»: пока она нажата, педаль держится (то же делает пробел). Она светится, когда педаль включена. «Выкл / Полу / Макс» — рядом, как раньше.',
+      'Светлая тема никуда не делась: «Настройки → Оформление → Светлая / Тёмная». Выбор темы и зала запоминается.',
+    ],
+  },
+  {
     version: '1.7.1',
     date: '21.12.2026',
     items: [
@@ -124,11 +138,11 @@ const CHANGELOG = [
 (() => {
   const css = document.createElement('style');
   css.textContent = `
-  .app-version{position:fixed;right:.5rem;bottom:.3rem;z-index:150;font-size:.7rem;color:#16202e;opacity:.35;cursor:pointer;user-select:none;background:none;border:0;padding:.2rem;min-width:0;min-height:0}
-  .app-version:hover{opacity:.8}
+  .app-version{position:fixed;right:.5rem;bottom:.3rem;z-index:150;font-size:.75rem;font-weight:600;color:var(--ink,#16202e);opacity:.6;cursor:pointer;user-select:none;background:none;border:0;padding:.2rem;min-width:0;min-height:0;text-shadow:0 0 3px var(--bg,#fff)}
+  .app-version:hover{opacity:1}
   .changelog{position:fixed;inset:0;z-index:700;background:#0a101c8c;display:grid;place-items:center}
-  .changelog>div{background:#fff;border-radius:1rem;width:min(40rem,94vw);max-height:85vh;overflow:auto;padding:1rem 1.4rem;font-size:1rem}
-  .changelog h2{margin:.2rem 0 .6rem}.changelog h3{margin:1rem 0 .3rem}.changelog h3 small{color:#5b6a7e;font-weight:400}
+  .changelog>div{background:var(--panel,#fff);color:var(--ink,#16202e);border-radius:1rem;width:min(40rem,94vw);max-height:85vh;overflow:auto;padding:1rem 1.4rem;font-size:1rem}
+  .changelog h2{margin:.2rem 0 .6rem}.changelog h3{margin:1rem 0 .3rem}.changelog h3 small{color:var(--muted,#5b6a7e);font-weight:400}
   .changelog li{margin:.25rem 0}.changelog .close{float:right}`;
   document.head.append(css);
   const latest = CHANGELOG[0];

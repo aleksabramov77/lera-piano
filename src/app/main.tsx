@@ -3,7 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { PianoPage } from '@/pages/piano';
 import './styles/global.css';
 import { watchScreenTier } from './screen-tier';
+import { watchTheme } from './theme';
 
+watchTheme();
 watchScreenTier();
 
 const root = document.getElementById('root');

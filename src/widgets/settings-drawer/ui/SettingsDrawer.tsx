@@ -1,17 +1,28 @@
-import { History, Maximize, Minus, Plus, RotateCcw, TriangleAlert } from 'lucide-react';
+import { History, Maximize, Minus, Moon, Plus, RotateCcw, Sun, TriangleAlert } from 'lucide-react';
 import { useMidiLibrary } from '@/entities/lesson';
 import { usePcKeys } from '@/entities/pc-keys';
-import { useSettings } from '@/entities/settings';
+import { type HallSize, type Theme, useSettings } from '@/entities/settings';
 import { orientationOf, useWorkspace } from '@/entities/workspace';
 import { KeyboardHelp } from '@/features/keyboard-controls';
 import { clearAppStorage } from '@/shared/lib';
-import { ConfirmButton, Dialog, Switch, showToast } from '@/shared/ui';
+import { ConfirmButton, Dialog, Segmented, type SegmentedOption, Switch, showToast } from '@/shared/ui';
 
 interface Props {
   open: boolean;
   onClose: () => void;
   onFullscreen: () => void;
 }
+
+const THEMES: SegmentedOption<Theme>[] = [
+  { value: 'light', label: 'Светлая', icon: <Sun /> },
+  { value: 'dark', label: 'Тёмная', icon: <Moon /> },
+];
+
+const HALLS: SegmentedOption<HallSize>[] = [
+  { value: 'off', label: 'Выкл', title: 'Без эха' },
+  { value: 'small', label: 'Малый', title: 'Небольшой зал: лёгкое эхо' },
+  { value: 'large', label: 'Большой', title: 'Концертный зал: долгое эхо' },
+];
 
 /** Настройки: всё редкое и сложное собрано здесь, по разделам. */
 export function SettingsDrawer({ open, onClose, onFullscreen }: Props) {
@@ -47,6 +58,20 @@ export function SettingsDrawer({ open, onClose, onFullscreen }: Props) {
         <Switch checked={s.midi} onChange={(v) => s.setSettings({ midi: v })} hint="Настоящая клавиатура через USB">
           Подключать MIDI-клавиатуру
         </Switch>
+        <div className="menu-row">
+          <span className="menu-label">Зал</span>
+          <Segmented label="Зал" className="hall-seg" options={HALLS} value={s.hall} onChange={(hall) => s.setSettings({ hall })} />
+        </div>
+        <p className="hint">Зал добавляет к роялю эхо, как в концертном зале. «Выкл» — сухой звук, как раньше.</p>
+      </details>
+
+      <details open>
+        <summary>Оформление</summary>
+        <div className="menu-row">
+          <span className="menu-label">Тема</span>
+          <Segmented label="Тема" className="theme-seg" options={THEMES} value={s.theme} onChange={(theme) => s.setSettings({ theme })} />
+        </div>
+        <p className="hint">Тёмная — как студийный пульт, меньше слепит в затемнённом классе. Светлая — прежний вид.</p>
       </details>
 
       <details open>
