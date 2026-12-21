@@ -18,7 +18,7 @@ while (!(await isFree(port))) port++;
 const server = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], { cwd: resolve(root, 'site'), stdio: 'ignore' });
 await new Promise((r) => setTimeout(r, 800));
 const results = {};
-for (const name of ['check-site', 'check-features', 'check-fill', 'check-scroll', 'check-persist', 'check-wait']) {
+for (const name of ['check-site', 'check-features', 'check-fill', 'check-scroll', 'check-persist', 'check-wait', 'check-sound']) {
   const run = spawnSync('node', [resolve(root, 'scripts', `${name}.cjs`), `http://127.0.0.1:${port}/`], { stdio: 'inherit' });
   results[name] = run.status;
 }

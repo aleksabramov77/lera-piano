@@ -1,5 +1,4 @@
 import {
-  ArrowDownToLine,
   Footprints,
   GraduationCap,
   Keyboard as KeyboardIcon,
@@ -16,11 +15,12 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { effectivePedal, holdPedal, usePedal } from '@/entities/pedal';
-import { useSettings } from '@/entities/settings';
+import { type HallSize, useSettings } from '@/entities/settings';
 import { type Mode, orientationOf, patchLayout, useWorkspace } from '@/entities/workspace';
 import { KeyboardMenu } from '@/features/keyboard-controls';
 import type { PedalLevel } from '@/shared/audio';
 import { MenuButton, Segmented, type SegmentedOption } from '@/shared/ui';
+import { Display } from './Display';
 
 const MODES: SegmentedOption<Mode>[] = [
   { value: 'play', label: 'Играть', icon: <Piano />, title: 'Просто играть на пианино' },
@@ -35,12 +35,18 @@ const PEDAL: SegmentedOption<PedalLevel>[] = [
   { value: 'full', label: 'Макс', title: 'Педаль нажата: ноты звучат долго' },
 ];
 
+const HALLS: SegmentedOption<HallSize>[] = [
+  { value: 'off', label: 'Выкл', title: 'Без эха' },
+  { value: 'small', label: 'Малый', title: 'Небольшой зал: лёгкое эхо' },
+  { value: 'large', label: 'Большой', title: 'Концертный зал: долгое эхо' },
+];
+
 export function toggleFullscreen(): void {
   if (document.fullscreenElement) void document.exitFullscreen();
   else document.documentElement.requestFullscreen().catch(() => undefined);
 }
 
-/** Верхняя панель: режимы слева, главное для игры посередине, редкое — в меню. */
+/** Верхняя панель: кнопки-плитки режимов, экранчик с громкостью, главное для игры, редкое — в меню. */
 export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
   const mode = useWorkspace((s) => s.mode);
   const setMode = useWorkspace((s) => s.setMode);
@@ -49,6 +55,7 @@ export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
   const pedal = usePedal(effectivePedal);
   const setPedal = usePedal((s) => s.setPedal);
   const volume = useSettings((s) => s.volume);
+  const hall = useSettings((s) => s.hall);
   const setSettings = useSettings((s) => s.setSettings);
   const VolumeIcon = volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
   const boardAvailable = mode === 'play' || mode === 'hints';
@@ -57,17 +64,14 @@ export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
     <header className="topbar" data-mode={mode}>
       <Segmented className="mode-switch" label="Режим" options={MODES} value={mode} onChange={setMode} />
 
+      <Display />
+
       <div className="topbar-tools">
-        <div className="pedal" title="Педаль: ноты звучат дольше. Пробел — держать педаль, пока зажат">
-          <span className="pedal-label">
-            <Footprints />
-            <span className="lbl">Педаль</span>
-          </span>
-          <Segmented className="pedal-seg" label="Педаль" options={PEDAL} value={pedal} onChange={setPedal} />
+        <div className="pedal">
           <button
             type="button"
-            className="hold"
-            title="Держать педаль, пока нажата кнопка (то же — пробел)"
+            className={`tile hold ${pedal === 'off' ? '' : 'sel'}`}
+            title="Педаль: ноты звучат дольше. Держите кнопку нажатой (то же — пробел) или выберите рядом «Полу» / «Макс»"
             onContextMenu={(e) => e.preventDefault()}
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);
@@ -77,13 +81,25 @@ export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
             onPointerCancel={() => holdPedal('button', false)}
             onLostPointerCapture={() => holdPedal('button', false)}
           >
-            <ArrowDownToLine />
-            <span className="lbl">Держать</span>
+            <Footprints />
+            <span className="lbl">Педаль</span>
           </button>
+          <Segmented className="pedal-seg" label="Педаль" options={PEDAL} value={pedal} onChange={setPedal} />
         </div>
 
-        <MenuButton icon={<VolumeIcon />} label={`${Math.round(volume * 100)}%`} title="Громкость" testId="volume" collapseLabel>
+        <MenuButton
+          icon={<VolumeIcon />}
+          label={
+            <>
+              Звук <b>{Math.round(volume * 100)}%</b>
+            </>
+          }
+          title="Звук"
+          className="tile"
+          testId="volume"
+        >
           <div className="menu">
+            <div className="menu-title">Громкость</div>
             <label className="slider-row">
               <VolumeX />
               <input
@@ -97,6 +113,11 @@ export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
               />
               <Volume2 />
             </label>
+            <div className="menu-row">
+              <span className="menu-label">Зал</span>
+              <Segmented label="Зал" className="hall-seg" options={HALLS} value={hall} onChange={(value) => setSettings({ hall: value })} />
+            </div>
+            <p className="hint">Зал добавляет к роялю эхо, как в концертном зале.</p>
           </div>
         </MenuButton>
 
@@ -104,27 +125,25 @@ export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
           icon={<KeyboardIcon />}
           label={<>Клавиатура {locked ? <Lock className="badge-icon" /> : <LockOpen className="badge-icon" />}</>}
           title="Клавиатура"
-          className={locked ? '' : 'attention'}
+          className={`tile ${locked ? '' : 'attention'}`}
           popoverClassName="popover-wide"
           testId="kb-menu"
-          collapseLabel
         >
           <KeyboardMenu />
         </MenuButton>
 
-        {boardAvailable && (
-          <button
-            type="button"
-            className={`toggle ${boardOpen ? 'sel' : ''}`}
-            aria-pressed={boardOpen}
-            data-testid="board-toggle"
-            title="Доска для рисования"
-            onClick={() => patchLayout({ boardOpen: !boardOpen })}
-          >
-            <PenLine />
-            <span className="lbl">Доска</span>
-          </button>
-        )}
+        <button
+          type="button"
+          className={`tile toggle ${boardOpen && boardAvailable ? 'sel' : ''}`}
+          aria-pressed={boardOpen && boardAvailable}
+          disabled={!boardAvailable}
+          data-testid="board-toggle"
+          title={boardAvailable ? 'Доска для рисования' : 'Доска есть в режимах «Играть» и «Подсказки»'}
+          onClick={() => patchLayout({ boardOpen: !boardOpen })}
+        >
+          <PenLine />
+          <span className="lbl">Доска</span>
+        </button>
       </div>
 
       <div className="topbar-end">

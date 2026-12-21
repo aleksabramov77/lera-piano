@@ -1,7 +1,11 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import type { HallSize } from '@/shared/audio';
 import { readLegacyState, STORAGE_PREFIX } from '@/shared/lib';
 import type { NoteNameStyle } from '@/shared/lib/music';
+
+/** Оформление: тёмная «студия» или светлая тема. */
+export type Theme = 'dark' | 'light';
 
 export interface Settings {
   /** подписи нот на клавишах */
@@ -18,6 +22,9 @@ export interface Settings {
   handCm: number;
   /** подключать MIDI-клавиатуру */
   midi: boolean;
+  theme: Theme;
+  /** зал: эхо вокруг рояля */
+  hall: HallSize;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -29,6 +36,8 @@ export const DEFAULT_SETTINGS: Settings = {
   screenDiag: 65,
   handCm: 18,
   midi: true,
+  theme: 'dark',
+  hall: 'small',
 };
 
 const legacy = readLegacyState<{ settings: Partial<Settings> }>('app');
